@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Thanh toán</title>
+</head>
+<section layout:fragment="content" class="container mt-4">
+    <h2 class="fw-bold mb-4">Thanh toán đơn hàng</h2>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header fw-bold">
+                    Thông tin khách hàng
+                </div>
+                <div class="card-body">
+                    <form action="/payment/process" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Tên đăng nhập</label>
+                            <input type="text" class="form-control"
+                                   th:value="${user.username}" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control"
+                                   th:value="${user.email}" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Hình thức thanh toán</label>
+                            <select name="paymentMethod" class="form-select" required>
+                                <option value="">-- Chọn phương thức --</option>
+                                <option value="MOMO">Ví MoMo</option>
+                                <option value="ZALOPAY">ZaloPay</option>
+                                <option value="BANKING">Chuyển khoản ngân hàng</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">
+                            Xác nhận thanh toán
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">
+                    Đơn hàng của bạn
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                        <tr>
+                            <th>Thẻ game</th>
+                            <th class="text-end">Giá</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${cartItems}">
+                            <td th:text="${item.product.tenThe}"></td>
+                            <td class="text-end text-danger fw-bold"
+                                th:text="${#numbers.formatDecimal(item.product.menhGia, 0, 'COMMA', 0)} + ' đ'">
+                            </td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <th>Tổng tiền</th>
+                            <th class="text-end text-success fs-5"
+                                th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 0)} + ' đ'">
+                            </th>
+                        </tr>
+                        </tfoot>
+                    </table>
+                    <div class="alert alert-info small mb-0">
+                        Sau khi thanh toán thành công, mã thẻ sẽ được gửi qua email của bạn.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

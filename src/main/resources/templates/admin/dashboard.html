@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Admin Dashboard — GameCard Store</title>
+</head>
+<body>
+<section layout:fragment="content" class="p-0">
+    <div class="row g-0">
+        <div th:replace="~{admin/fragments/sidebar :: sidebar('dashboard')}"></div>
+
+        <div class="col-lg-10 p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1"><i class="fa-solid fa-chart-line text-info me-2"></i>Tổng quan vận hành</h3>
+                    <p class="text-muted small mb-0">Theo dõi doanh thu, tồn kho mã thẻ AES-256 và đơn hàng thời gian thực</p>
+                </div>
+                <a th:href="@{/admin/inventory}" class="btn btn-gc-primary btn-sm px-3">
+                    <i class="fa-solid fa-file-import me-1"></i>Nhập lô thẻ mới
+                </a>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="gc-glass gc-kpi-card p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="small text-muted">Doanh thu thực nhận</div>
+                                <div class="fs-4 fw-bold text-warning mt-1"
+                                     th:text="${#numbers.formatInteger(totalRevenue, 0, 'COMMA')} + ' ₫'">0 ₫</div>
+                            </div>
+                            <i class="fa-solid fa-coins fa-2x text-warning opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="gc-glass gc-kpi-card p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="small text-muted">Mã thẻ sẵn sàng bán</div>
+                                <div class="fs-4 fw-bold text-success mt-1" th:text="${totalAvailableCards}">0</div>
+                                <div class="small text-muted" th:text="'Đã bán: ' + ${totalSoldCards} + ' mã'"></div>
+                            </div>
+                            <i class="fa-solid fa-vault fa-2x text-success opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="gc-glass gc-kpi-card p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="small text-muted">Tổng đơn hàng</div>
+                                <div class="fs-4 fw-bold text-info mt-1" th:text="${totalOrders}">0</div>
+                                <div class="small text-muted" th:text="'Sản phẩm: ' + ${totalProducts}"></div>
+                            </div>
+                            <i class="fa-solid fa-receipt fa-2x text-info opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="gc-glass gc-kpi-card p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="small text-muted">Khiếu nại chờ xử lý</div>
+                                <div class="fs-4 fw-bold text-danger mt-1" th:text="${openTickets}">0</div>
+                                <div class="small text-muted" th:text="'Thành viên: ' + ${totalUsers}"></div>
+                            </div>
+                            <i class="fa-solid fa-headset fa-2x text-danger opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Low Stock Alerts + Stock Breakdown -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-5">
+                    <div class="gc-glass p-4 h-100">
+                        <h5 class="fw-bold mb-3"><i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>Cảnh báo sắp hết thẻ</h5>
+                        <div th:if="${#lists.isEmpty(lowStockProducts)}" class="text-success small">
+                            <i class="fa-solid fa-circle-check me-1"></i>Tất cả sản phẩm đều đủ tồn kho an toàn.
+                        </div>
+                        <div class="d-flex flex-column gap-2" th:if="${!#lists.isEmpty(lowStockProducts)}">
+                            <div class="p-2 rounded-3 border border-warning border-opacity-50 d-flex justify-content-between align-items-center"
+                                 th:each="lp : ${lowStockProducts}">
+                                <div>
+                                    <div class="fw-semibold" th:text="${lp.tenThe}">Thẻ</div>
+                                    <div class="small text-muted" th:text="'Ngưỡng cảnh báo: ' + ${lp.nguongCanhBao}"></div>
+                                </div>
+                                <span class="badge bg-danger" th:text="'Còn ' + ${lp.availableStock}">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="gc-glass p-4 h-100">
+                        <h5 class="fw-bold mb-3"><i class="fa-solid fa-cubes text-info me-2"></i>Trạng thái kho theo mệnh giá</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Thẻ game</th>
+                                    <th class="text-center">Sẵn sàng</th>
+                                    <th class="text-center">Đang giữ</th>
+                                    <th class="text-center">Đã bán</th>
+                                    <th class="text-center">Lỗi</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="row : ${stockSummary}">
+                                    <td class="fw-semibold" th:text="${row.TenThe}"></td>
+                                    <td class="text-center"><span class="badge bg-success" th:text="${row.AvailableCount}">0</span></td>
+                                    <td class="text-center"><span class="badge bg-warning text-dark" th:text="${row.ReservedCount}">0</span></td>
+                                    <td class="text-center"><span class="badge bg-info text-dark" th:text="${row.SoldCount}">0</span></td>
+                                    <td class="text-center"><span class="badge bg-danger" th:text="${row.DefectiveCount}">0</span></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="gc-glass p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="fa-solid fa-clock text-info me-2"></i>Đơn hàng gần nhất</h5>
+                    <a th:href="@{/admin/orders}" class="btn btn-sm btn-gc-outline">Xem tất cả</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Ngày đặt</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="o : ${recentOrders}">
+                            <td><a th:href="@{/admin/orders/detail/{id}(id=${o.id})}" class="text-info fw-bold text-decoration-none" th:text="${o.orderCode}"></a></td>
+                            <td th:text="${o.user.username}"></td>
+                            <td class="small" th:text="${#temporals.format(o.ngayDat, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td class="text-warning fw-bold" th:text="${o.tongTienFormatted}"></td>
+                            <td>
+                                <span class="badge bg-success" th:if="${o.paidLike}" th:text="${o.trangThaiLabel}"></span>
+                                <span class="badge bg-warning text-dark" th:if="${o.pendingLike}" th:text="${o.trangThaiLabel}"></span>
+                                <span class="badge bg-danger" th:if="${o.cancelledLike}" th:text="${o.trangThaiLabel}"></span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

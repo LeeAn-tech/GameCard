@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Ví GameCard — Nạp tiền &amp; Lịch sử</title>
+</head>
+<body>
+<section layout:fragment="content" class="container">
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="gc-glass p-4 mb-4">
+                <div class="small text-muted">Số dư khả dụng</div>
+                <div class="display-6 fw-bold text-success mb-3" th:text="${user.walletBalanceFormatted}">0 ₫</div>
+
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-circle-plus text-info me-2"></i>Nạp tiền nhanh vào Ví</h5>
+                <form th:action="@{/user/wallet/topup}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Số tiền nạp (VNĐ)</label>
+                        <input id="topup-amount" type="number" name="amount" min="10000" step="10000" value="100000" class="form-control" required>
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            <button type="button" class="btn btn-sm btn-gc-outline" onclick="document.getElementById('topup-amount').value=50000">50K</button>
+                            <button type="button" class="btn btn-sm btn-gc-outline" onclick="document.getElementById('topup-amount').value=100000">100K</button>
+                            <button type="button" class="btn btn-sm btn-gc-outline" onclick="document.getElementById('topup-amount').value=200000">200K</button>
+                            <button type="button" class="btn btn-sm btn-gc-outline" onclick="document.getElementById('topup-amount').value=500000">500K</button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Kênh nạp</label>
+                        <select name="method" class="form-select">
+                            <option value="VietQR 24/7">VietQR Chuyển khoản nhanh</option>
+                            <option value="VNPay">VNPay Sandbox</option>
+                            <option value="MoMo">Ví MoMo Sandbox</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-gc-primary w-100 py-2">
+                        <i class="fa-solid fa-bolt me-2"></i>Xác nhận nạp tiền
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="gc-glass p-4">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-clock-rotate-left text-info me-2"></i>Biến động số dư</h5>
+                <div th:if="${#lists.isEmpty(transactions)}" class="text-muted small">Chưa có giao dịch ví nào.</div>
+                <div class="table-responsive" th:if="${!#lists.isEmpty(transactions)}">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Loại</th>
+                            <th>Số tiền</th>
+                            <th>Số dư sau</th>
+                            <th>Mô tả</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="tx : ${transactions}">
+                            <td class="small" th:text="${#temporals.format(tx.ngayTao, 'dd/MM HH:mm')}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${tx.loaiGiaoDich == 'PURCHASE'} ? 'bg-warning text-dark' : 'bg-success'"
+                                      th:text="${tx.loaiGiaoDich}"></span>
+                            </td>
+                            <td class="fw-bold"
+                                th:classappend="${tx.soTien.signum() >= 0} ? 'text-success' : 'text-danger'"
+                                th:text="${tx.soTienFormatted}"></td>
+                            <td class="text-info" th:text="${tx.soDuSauFormatted}"></td>
+                            <td class="small text-muted" th:text="${tx.moTa}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>

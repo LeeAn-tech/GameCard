@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" lang="vi"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Liên hệ</title>
+</head>
+<section layout:fragment="content">
+    <div class="container">
+        <h2 class="fw-bold mb-4 text-center">📞 Liên Hệ Với Chúng Tôi</h2>
+        <div class="row">
+            <div class="col-md-5 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold mb-3">GameCard Store</h5>
+                        <p>
+                            <i class="fa-solid fa-location-dot me-2 text-danger"></i>
+                            3099/32 Phạm Thế Hiển, P. Bình Đông, TP. Hồ Chí Minh
+                        </p>
+
+                        <p>
+                            <i class="fa-solid fa-phone me-2 text-success"></i>
+                            0901 250 331
+                        </p>
+                        <p>
+                            <i class="fa-solid fa-envelope me-2 text-primary"></i>
+                            support@gamecardstore.com
+                        </p>
+                        <hr>
+                        <p class="small text-muted">
+                            Thời gian hỗ trợ: <br>
+                            Thứ 2 – Chủ nhật (08:00 – 22:00)
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-7 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Gửi tin nhắn cho chúng tôi</h5>
+                        <form>
+                            <div class="mb-3">
+                                <label class="form-label">Họ và tên</label>
+                                <input type="text" class="form-control"
+                                       placeholder="Nhập họ tên của bạn" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control"
+                                       placeholder="example@email.com" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Nội dung</label>
+                                <textarea class="form-control" rows="5"
+                                          placeholder="Nhập nội dung liên hệ..."
+                                          required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-paper-plane me-1"></i>
+                                Gửi liên hệ
+                            </button>
+                        </form>
+                        <p class="small text-muted mt-3">
+                            * Chúng tôi sẽ phản hồi trong vòng 24h.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

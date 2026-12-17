@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}"/>
+    <title layout:fragment="title">GameCard Store — Thẻ Game Chính Hãng 24/7</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/gamecard-modern.css}">
+    <script th:src="@{/js/jquery-3.7.1.min.js}"></script>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/gamecard-modern.js}" defer></script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav class="navbar navbar-expand-lg gc-navbar">
+    <div class="container-fluid px-lg-4">
+        <a class="navbar-brand gc-brand" th:href="@{/}">
+            <span class="gc-brand-icon"><i class="fa-solid fa-gamepad"></i></span>
+            <span>GAMECARD</span>
+        </a>
+
+        <button class="navbar-toggler border-secondary text-light" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navbarContent">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarContent">
+            <ul class="navbar-nav me-auto ms-lg-3 gap-1">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}"><i class="fa-solid fa-store me-1"></i>Cửa hàng</a>
+                </li>
+                <li class="nav-item" th:if="${currentUser != null}">
+                    <a class="nav-link" th:href="@{/orders}"><i class="fa-solid fa-vault me-1"></i>Kho thẻ đã mua</a>
+                </li>
+                <li class="nav-item" th:if="${currentUser != null}">
+                    <a class="nav-link" th:href="@{/user/tickets}"><i class="fa-solid fa-headset me-1"></i>Hỗ trợ thẻ lỗi</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fa-solid fa-circle-info me-1"></i>Thông tin
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/home/about}">Về GameCard Store</a></li>
+                        <li><a class="dropdown-item" th:href="@{/home/support}">Hướng dẫn nạp thẻ</a></li>
+                        <li><a class="dropdown-item" th:href="@{/home/contact}">Liên hệ</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" th:if="${currentUser != null and currentUser.role == 'ADMIN'}">
+                    <a class="nav-link text-info fw-semibold" th:href="@{/admin/dashboard}">
+                        <i class="fa-solid fa-shield-halved me-1"></i>Admin Portal
+                    </a>
+                </li>
+            </ul>
+
+            <form th:action="@{/home}" method="get" class="gc-search-box me-lg-3 my-2 my-lg-0">
+                <input type="search" name="keyword" th:value="${keyword}" placeholder="Tìm thẻ Garena, Zing, Gate...">
+                <button type="submit" class="btn btn-sm text-info"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a th:if="${currentUser != null}" th:href="@{/user/wallet}" class="gc-wallet-pill" title="Ví GameCard">
+                    <i class="fa-solid fa-wallet"></i>
+                    <span th:text="${currentUser.walletBalanceFormatted}">0 ₫</span>
+                </a>
+
+                <a th:if="${currentUser != null}" th:href="@{/cart}" class="gc-cart-btn">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span>Giỏ</span>
+                    <span id="gc-cart-badge" class="gc-cart-badge" th:text="${cartCount != null ? cartCount : 0}">0</span>
+                </a>
+
+                <div th:if="${currentUser == null}" class="d-flex gap-2">
+                    <a class="btn btn-gc-outline btn-sm px-3" th:href="@{/auth/login}">Đăng nhập</a>
+                    <a class="btn btn-gc-primary btn-sm px-3" th:href="@{/auth/register}">Đăng ký</a>
+                </div>
+
+                <div th:if="${currentUser != null}" class="dropdown">
+                    <button class="btn btn-gc-outline btn-sm dropdown-toggle d-flex align-items-center gap-2"
+                            type="button" data-bs-toggle="dropdown">
+                        <i class="fa-solid fa-circle-user text-info"></i>
+                        <span th:text="${currentUser.username}">user</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end p-2">
+                        <li><a class="dropdown-item" th:href="@{/user/profile}"><i class="fa-solid fa-id-card me-2"></i>Hồ sơ cá nhân</a></li>
+                        <li><a class="dropdown-item" th:href="@{/user/wallet}"><i class="fa-solid fa-wallet me-2"></i>Ví &amp; Nạp tiền</a></li>
+                        <li><a class="dropdown-item" th:href="@{/orders}"><i class="fa-solid fa-receipt me-2"></i>Đơn hàng &amp; Mã thẻ</a></li>
+                        <li><hr class="dropdown-divider border-secondary"></li>
+                        <li>
+                            <form th:action="@{/auth/logout}" method="post" class="m-0">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fa-solid fa-right-from-bracket me-2"></i>Đăng xuất
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container-fluid px-lg-4 py-4 flex-grow-1" layout:fragment="content"></main>
+
+<footer class="gc-footer py-4 mt-auto">
+    <div class="container-fluid px-lg-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
+        <div>
+            <strong class="text-light">GAMECARD STORE v2.0</strong> — Hệ thống phân phối mã thẻ game tự động 24/7, bảo mật AES-256.
+        </div>
+        <div class="text-muted">
+            © 2026 GameCard Store · Instant Digital Delivery
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Trang chủ — GameCard Store</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <!-- Hero Banner -->
+    <div class="gc-hero mb-4 gc-reveal">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="gc-hero-badge mb-3">
+                    <span class="gc-pulse-dot"></span>
+                    Giao mã Serial &amp; PIN tự động trong 1 giây · 24/7
+                </span>
+                <h1 class="display-6 fw-bold mt-2 mb-3">
+                    Nạp Game Siêu Tốc — <span style="background: linear-gradient(135deg,#818cf8,#22d3ee); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Chiết Khấu Đến 4%</span>
+                </h1>
+                <p class="text-muted mb-4 fs-6">
+                    Kho thẻ Garena, Zing, Gate chính hãng được mã hóa chuẩn AES-256. Thanh toán qua Ví GameCard hoặc VietQR để nhận mã thẻ ngay lập tức.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="#catalog-grid" class="btn btn-gc-primary px-4 py-2">
+                        <i class="fa-solid fa-bolt me-2"></i>Mua thẻ ngay
+                    </a>
+                    <a th:if="${currentUser == null}" th:href="@{/auth/register}" class="btn btn-gc-outline px-4 py-2">
+                        <i class="fa-solid fa-gift me-2"></i>Đăng ký nhận 500K trải nghiệm
+                    </a>
+                    <a th:if="${currentUser != null}" th:href="@{/user/wallet}" class="btn btn-gc-outline px-4 py-2">
+                        <i class="fa-solid fa-wallet me-2"></i>Nạp Ví GameCard
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 gc-floating-showcase">
+                <div class="gc-virtual-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-info text-dark fw-bold">OFFICIAL DIGITAL VAULT</span>
+                        <i class="fa-solid fa-microchip fa-lg text-info"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1">GARENA · ZING · GATE</h4>
+                    <p class="small text-light opacity-75 mb-3">Cấp phát tự động FIFO · Chống trùng mã 100%</p>
+                    <div class="p-2 rounded bg-dark bg-opacity-50 border border-info border-opacity-25">
+                        <div class="small text-muted">Mã PIN mẫu (AES-256)</div>
+                        <div class="gc-code-mono">GC-8842-••••-9021</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Vouchers Strip -->
+    <div th:if="${vouchers != null and !#lists.isEmpty(vouchers)}" class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-4" th:each="v : ${vouchers}">
+            <div class="gc-glass p-3 d-flex align-items-center justify-content-between gc-reveal">
+                <div>
+                    <div class="small text-info fw-semibold"><i class="fa-solid fa-ticket me-1"></i>VOUCHER GIẢM GIÁ</div>
+                    <div class="fw-bold fs-6 mt-1">
+                        <span th:text="${v.code}" class="text-warning">CODE</span>
+                        <span class="text-muted small ms-1"
+                              th:text="${v.loaiGiam == 'PERCENT' ? ('(-' + v.giaTriGiam.intValue() + '%)') : ('(-' + #numbers.formatInteger(v.giaTriGiam,0,'COMMA') + ' ₫)')}"></span>
+                    </div>
+                    <div class="small text-muted" th:text="'Đơn từ ' + ${#numbers.formatInteger(v.donToiThieu,0,'COMMA')} + ' ₫'"></div>
+                </div>
+                <button type="button" class="btn btn-sm btn-gc-outline"
+                        th:data-code="${v.code}"
+                        onclick="copyCodeValue(this.dataset.code, 'mã voucher')">
+                    <i class="fa-regular fa-copy"></i> Copy
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Catalog -->
+    <div class="row g-4" id="catalog-grid">
+        <aside class="col-lg-3">
+            <div class="gc-glass p-3 sticky-top" style="top: 86px;">
+                <h6 class="fw-bold text-uppercase text-muted small mb-3">
+                    <i class="fa-solid fa-layer-group me-2 text-info"></i>Nhà phát hành thẻ
+                </h6>
+                <a th:href="@{/}" class="gc-cat-pill" th:classappend="${activeCategory == null} ? 'active'">
+                    <span><i class="fa-solid fa-border-all me-2"></i>Tất cả thẻ game</span>
+                    <i class="fa-solid fa-chevron-right small"></i>
+                </a>
+                <a th:each="c : ${categories}"
+                   th:href="@{/home/category(id=${c.maLoaiThe})}"
+                   class="gc-cat-pill"
+                   th:classappend="${activeCategory != null and activeCategory == c.maLoaiThe} ? 'active'">
+                    <span><i class="fa-solid fa-gamepad me-2 text-primary"></i><span th:text="${c.tenLoaiThe}">Thẻ</span></span>
+                    <i class="fa-solid fa-chevron-right small"></i>
+                </a>
+
+                <hr class="border-secondary my-3">
+                <div class="small text-muted">
+                    <div class="mb-2"><i class="fa-solid fa-shield-check text-success me-2"></i>Bảo hành mã thẻ 1 đổi 1</div>
+                    <div class="mb-2"><i class="fa-solid fa-bolt text-warning me-2"></i>Nhận Serial/PIN sau 1 giây</div>
+                    <div><i class="fa-solid fa-lock text-info me-2"></i>Mã hóa AES-256-GCM</div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">
+                    <i class="fa-solid fa-fire text-warning me-2"></i>Danh sách thẻ game
+                    <span th:if="${keyword != null}" class="fs-6 text-info ms-2" th:text="'Kết quả cho: ' + ${keyword}"></span>
+                </h4>
+                <span class="badge bg-dark border border-secondary px-3 py-2" th:text="${#lists.size(products)} + ' sản phẩm'">0 sản phẩm</span>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-sm-6 col-xl-4 gc-reveal" th:each="p : ${products}">
+                    <div class="gc-product-card gc-tilt h-100 d-flex flex-column">
+                        <div class="gc-card-img-wrap">
+                            <span class="gc-discount-tag" th:if="${p.discountPercent > 0}"
+                                  th:text="'-' + ${p.discountPercent} + '%'">-4%</span>
+
+                            <span th:if="${p.availableStock > p.nguongCanhBao}" class="gc-stock-tag gc-stock-ok"
+                                  th:text="'Còn ' + ${p.availableStock} + ' mã'">Còn hàng</span>
+                            <span th:if="${p.availableStock > 0 and p.availableStock <= p.nguongCanhBao}" class="gc-stock-tag gc-stock-low"
+                                  th:text="'Sắp hết (' + ${p.availableStock} + ')'">Sắp hết</span>
+                            <span th:if="${p.availableStock <= 0}" class="gc-stock-tag gc-stock-empty">Hết hàng</span>
+
+                            <img th:src="@{/images/{img}(img=${p.hinhAnh})}" alt="Game Card">
+                        </div>
+
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <div class="small text-info fw-semibold mb-1"
+                                 th:text="${p.category != null ? p.category.tenLoaiThe : 'Thẻ Game'}">Garena</div>
+                            <h5 class="fw-bold mb-2" th:text="${p.tenThe}">Thẻ Garena 100k</h5>
+
+                            <div class="d-flex align-items-baseline gap-2 mb-3">
+                                <span class="fs-5 fw-bold text-warning" th:text="${p.giaBanFormatted}">96.000 ₫</span>
+                                <span th:if="${p.discountPercent > 0}"
+                                      class="small text-muted text-decoration-line-through"
+                                      th:text="${p.menhGiaFormatted}">100.000 ₫</span>
+                            </div>
+
+                            <div class="mt-auto d-flex gap-2">
+                                <a th:href="@{/product/{id}(id=${p.id})}" class="btn btn-gc-outline btn-sm flex-grow-1">
+                                    <i class="fa-solid fa-eye me-1"></i>Chi tiết
+                                </a>
+                                <button th:if="${currentUser != null and p.availableStock > 0}"
+                                        type="button"
+                                        class="btn btn-gc-primary btn-sm flex-grow-1 js-add-cart"
+                                        th:data-product-id="${p.id}">
+                                    <i class="fa-solid fa-cart-plus me-1"></i>Thêm giỏ
+                                </button>
+                                <a th:if="${currentUser == null and p.availableStock > 0}"
+                                   th:href="@{/auth/login}"
+                                   class="btn btn-gc-primary btn-sm flex-grow-1">
+                                    <i class="fa-solid fa-bolt me-1"></i>Mua ngay
+                                </a>
+                                <button th:if="${p.availableStock <= 0}" type="button" class="btn btn-secondary btn-sm flex-grow-1" disabled>
+                                    Hết mã
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12" th:if="${#lists.isEmpty(products)}">
+                    <div class="gc-glass p-5 text-center">
+                        <i class="fa-solid fa-box-open fa-3x text-muted mb-3"></i>
+                        <h5>Không tìm thấy thẻ game phù hợp</h5>
+                        <p class="text-muted">Thử từ khóa khác hoặc xem toàn bộ danh mục thẻ.</p>
+                        <a th:href="@{/}" class="btn btn-gc-primary btn-sm px-4">Xem tất cả thẻ</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>

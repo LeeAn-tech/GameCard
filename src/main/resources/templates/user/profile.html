@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Hồ sơ cá nhân — GameCard Store</title>
+</head>
+<body>
+<section layout:fragment="content" class="container" style="max-width: 960px;">
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="gc-glass p-4 h-100">
+                <h4 class="fw-bold mb-3"><i class="fa-solid fa-id-card text-info me-2"></i>Thông tin tài khoản</h4>
+                <div class="mb-2 d-flex justify-content-between py-2 border-bottom border-secondary border-opacity-50">
+                    <span class="text-muted">Tên đăng nhập</span>
+                    <strong th:text="${user.username}"></strong>
+                </div>
+                <div class="mb-2 d-flex justify-content-between py-2 border-bottom border-secondary border-opacity-50">
+                    <span class="text-muted">Email</span>
+                    <strong th:text="${user.email}"></strong>
+                </div>
+                <div class="mb-2 d-flex justify-content-between py-2 border-bottom border-secondary border-opacity-50">
+                    <span class="text-muted">Số dư Ví</span>
+                    <strong class="text-success" th:text="${user.walletBalanceFormatted}"></strong>
+                </div>
+                <div class="mb-4 d-flex justify-content-between py-2">
+                    <span class="text-muted">Vai trò</span>
+                    <span class="badge bg-primary" th:text="${user.role}">USER</span>
+                </div>
+                <a th:href="@{/user/edit}" class="btn btn-gc-primary btn-sm px-3">
+                    <i class="fa-solid fa-pen me-1"></i>Chỉnh sửa thông tin
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="gc-glass p-4 h-100">
+                <h4 class="fw-bold mb-3"><i class="fa-solid fa-bolt text-warning me-2"></i>Truy cập nhanh</h4>
+                <div class="d-grid gap-2">
+                    <a th:href="@{/user/wallet}" class="btn btn-gc-outline text-start">
+                        <i class="fa-solid fa-wallet text-success me-2"></i>Quản lý Ví &amp; Nạp tiền
+                    </a>
+                    <a th:href="@{/orders}" class="btn btn-gc-outline text-start">
+                        <i class="fa-solid fa-vault text-info me-2"></i>Kho mã thẻ đã mua (<span th:text="${orderCount}">0</span> đơn)
+                    </a>
+                    <a th:href="@{/user/tickets}" class="btn btn-gc-outline text-start">
+                        <i class="fa-solid fa-headset text-warning me-2"></i>Gửi khiếu nại thẻ lỗi
+                    </a>
+                    <a th:if="${user.role == 'ADMIN'}" th:href="@{/admin/dashboard}" class="btn btn-outline-info text-start">
+                        <i class="fa-solid fa-shield-halved me-2"></i>Mở Admin Portal
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>

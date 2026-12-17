@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Đăng ký — GameCard Store</title>
+</head>
+<body>
+<section layout:fragment="content" class="container" style="max-width: 480px;">
+    <div class="gc-glass p-4 p-md-5 mt-3 gc-reveal">
+        <div class="text-center mb-4">
+            <div class="gc-brand-icon mx-auto mb-3" style="width: 52px; height: 52px; font-size: 1.4rem;">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <h3 class="fw-bold mb-1">Tạo tài khoản mới</h3>
+            <p class="small text-info">Tặng ngay 500.000 ₫ vào Ví trải nghiệm khi đăng ký!</p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger small" th:text="${error}"></div>
+
+        <form th:action="@{/auth/register}" method="post">
+            <div class="mb-3">
+                <label class="form-label small text-muted">Tên đăng nhập</label>
+                <input type="text" name="username" class="form-control" required placeholder="vd: gamer2026">
+            </div>
+            <div class="mb-3">
+                <label class="form-label small text-muted">Email nhận mã thẻ</label>
+                <input type="email" name="email" class="form-control" required placeholder="example@gmail.com">
+            </div>
+            <div class="mb-3">
+                <label class="form-label small text-muted">Mật khẩu</label>
+                <input type="password" name="password" class="form-control" required placeholder="Tối thiểu 6 ký tự">
+            </div>
+            <div class="mb-4">
+                <label class="form-label small text-muted">Nhập lại mật khẩu</label>
+                <input type="password" name="confirmPassword" class="form-control" required placeholder="Xác nhận mật khẩu">
+            </div>
+            <button type="submit" class="btn btn-gc-primary w-100 py-2 mb-3">
+                <i class="fa-solid fa-rocket me-2"></i>Đăng ký tài khoản
+            </button>
+        </form>
+
+        <p class="text-center small text-muted mb-0">
+            Đã có tài khoản?
+            <a th:href="@{/auth/login}" class="text-info fw-semibold text-decoration-none">Đăng nhập</a>
+        </p>
+    </div>
+</section>
+</body>
+</html>

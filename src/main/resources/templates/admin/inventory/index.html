@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Kho Mã Thẻ — Admin GameCard</title>
+</head>
+<body>
+<section layout:fragment="content" class="p-0">
+    <div class="row g-0">
+        <div th:replace="~{admin/fragments/sidebar :: sidebar('inventory')}"></div>
+
+        <div class="col-lg-10 p-4">
+            <h3 class="fw-bold mb-4"><i class="fa-solid fa-vault text-info me-2"></i>Quản lý Kho Mã Thẻ (AES-256 Vault)</h3>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+            <div th:if="${importErrors != null}" class="alert alert-warning small">
+                <div class="fw-bold mb-1">Chi tiết lỗi import:</div>
+                <ul class="mb-0">
+                    <li th:each="err : ${importErrors}" th:text="${err}"></li>
+                </ul>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <!-- Bulk Import Form -->
+                <div class="col-lg-5">
+                    <div class="gc-glass p-4 h-100">
+                        <h5 class="fw-bold mb-3"><i class="fa-solid fa-file-import text-success me-2"></i>Nhập lô thẻ mới</h5>
+                        <form th:action="@{/admin/inventory/import}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label small text-muted">Chọn sản phẩm thẻ</label>
+                                <select name="productId" class="form-select" required>
+                                    <option th:each="p : ${products}" th:value="${p.id}"
+                                            th:text="${p.tenThe} + ' (' + ${p.menhGiaFormatted} + ') — Tồn: ' + ${p.availableStock}"></option>
+                                </select>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-7">
+                                    <label class="form-label small text-muted">Nhà cung cấp</label>
+                                    <input type="text" name="supplier" class="form-control" value="NPP VNPAY Official" required>
+                                </div>
+                                <div class="col-5">
+                                    <label class="form-label small text-muted">Giá nhập / thẻ</label>
+                                    <input type="number" name="importPrice" class="form-control" value="46000" min="0">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-muted">Danh sách Serial,PIN (mỗi dòng 1 thẻ)</label>
+                                <textarea name="rawLines" rows="6" class="form-control font-monospace small" required
+                                          placeholder="GC9901001,8812-3344-9901&#10;GC9901002,7721-5501-1290"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-muted">Ghi chú lô</label>
+                                <input type="text" name="note" class="form-control" placeholder="vd: Lô nhập tháng 12">
+                            </div>
+                            <button type="submit" class="btn btn-gc-primary w-100">
+                                <i class="fa-solid fa-lock me-2"></i>Mã hóa AES-256 &amp; Nhập kho
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Batch History -->
+                <div class="col-lg-7">
+                    <div class="gc-glass p-4 h-100">
+                        <h5 class="fw-bold mb-3"><i class="fa-solid fa-boxes-stacked text-info me-2"></i>Lịch sử lô nhập thẻ</h5>
+                        <div class="table-responsive" style="max-height: 410px;">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Mã lô</th>
+                                    <th>Sản phẩm</th>
+                                    <th>Nhà cung cấp</th>
+                                    <th>SL</th>
+                                    <th>Người nhập</th>
+                                    <th>Ngày nhập</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="b : ${batches}">
+                                    <td class="fw-bold text-info" th:text="'#' + ${b.maLo}"></td>
+                                    <td th:text="${b.tenThe}"></td>
+                                    <td class="small" th:text="${b.nhaCungCap}"></td>
+                                    <td><span class="badge bg-primary" th:text="${b.soLuong}"></span></td>
+                                    <td class="small" th:text="${b.nguoiNhap}"></td>
+                                    <td class="small text-muted" th:text="${#temporals.format(b.ngayNhap, 'dd/MM/yyyy HH:mm')}"></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Code Lookup -->
+            <div class="gc-glass p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h5 class="fw-bold mb-0"><i class="fa-solid fa-magnifying-glass text-warning me-2"></i>Tra cứu &amp; Kiểm soát Serial</h5>
+                    <form th:action="@{/admin/inventory}" method="get" class="d-flex gap-2">
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Tìm Serial hoặc Tên thẻ...">
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="AVAILABLE" th:selected="${status == 'AVAILABLE'}">AVAILABLE</option>
+                            <option value="RESERVED" th:selected="${status == 'RESERVED'}">RESERVED</option>
+                            <option value="SOLD" th:selected="${status == 'SOLD'}">SOLD</option>
+                            <option value="DEFECTIVE" th:selected="${status == 'DEFECTIVE'}">DEFECTIVE</option>
+                            <option value="DISABLED" th:selected="${status == 'DISABLED'}">DISABLED</option>
+                        </select>
+                        <button class="btn btn-sm btn-gc-primary">Lọc</button>
+                    </form>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Serial</th>
+                            <th>Thẻ game</th>
+                            <th>Mã lô</th>
+                            <th>Trạng thái</th>
+                            <th>PIN (Encrypted)</th>
+                            <th class="text-end">Điều chỉnh</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${cardCodes}">
+                            <td th:text="${c.maCode}"></td>
+                            <td class="gc-code-mono" th:text="${c.serialNumber}"></td>
+                            <td th:text="${c.tenThe}"></td>
+                            <td th:text="'#' + ${c.maLo}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${c.trangThai == 'AVAILABLE'} ? 'bg-success' : (${c.trangThai == 'SOLD'} ? 'bg-info text-dark' : (${c.trangThai == 'RESERVED'} ? 'bg-warning text-dark' : 'bg-danger'))"
+                                      th:text="${c.trangThai}"></span>
+                            </td>
+                            <td class="small text-muted font-monospace" th:text="${#strings.abbreviate(c.pinEncrypted, 18)}"></td>
+                            <td class="text-end">
+                                <form th:action="@{/admin/inventory/card-status}" method="post" class="d-inline-flex gap-1">
+                                    <input type="hidden" name="maCode" th:value="${c.maCode}">
+                                    <select name="status" class="form-select form-select-sm" style="width: 130px;">
+                                        <option value="AVAILABLE" th:selected="${c.trangThai == 'AVAILABLE'}">AVAILABLE</option>
+                                        <option value="DEFECTIVE" th:selected="${c.trangThai == 'DEFECTIVE'}">DEFECTIVE</option>
+                                        <option value="DISABLED" th:selected="${c.trangThai == 'DISABLED'}">DISABLED</option>
+                                    </select>
+                                    <button class="btn btn-sm btn-gc-outline">Lưu</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

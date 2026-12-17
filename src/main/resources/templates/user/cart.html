@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Giỏ hàng</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <div class="container">
+        <h2 class="fw-bold mb-4">🛒 Giỏ hàng của bạn</h2>
+        <div th:if="${cartItems == null or #lists.isEmpty(cartItems)}"
+             class="alert alert-warning text-center">
+            Giỏ hàng đang trống.
+            <a href="/" class="alert-link">Tiếp tục mua sắm</a>
+        </div>
+        <div th:if="${cartItems != null and !#lists.isEmpty(cartItems)}">
+            <table class="table table-bordered align-middle">
+                <thead class="table-dark text-center">
+                <tr>
+                    <th>#</th>
+                    <th>Thẻ game</th>
+                    <th>Mệnh giá</th>
+                    <th>Số lượng</th>
+                    <th>Thành tiền</th>
+                    <th>Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item, stat : ${cartItems}">
+                    <td class="text-center" th:text="${stat.count}"></td>
+                    <td>
+                        <strong th:text="${item.product.tenThe}"></strong>
+                    </td>
+                    <td class="text-danger fw-bold"
+                        th:text="${#numbers.formatDecimal(item.product.menhGia,0,'COMMA',0)} + ' đ'">
+                    </td>
+                    <td class="text-center">
+                        <form th:action="@{/cart/update}" method="post" class="d-inline">
+                            <input type="hidden" name="productId"
+                                   th:value="${item.product.id}">
+                            <input type="number" name="quantity"
+                                   th:value="${item.quantity}"
+                                   min="1"
+                                   class="form-control form-control-sm text-center"
+                                   style="width:80px;display:inline-block">
+                            <button class="btn btn-sm btn-outline-primary ms-1">
+                                Cập nhật
+                            </button>
+                        </form>
+                    </td>
+                    <td class="fw-bold text-success"
+                        th:text="${#numbers.formatDecimal(item.subTotal,0,'COMMA',0)} + ' đ'">
+                    </td>
+                    <td class="text-center">
+                        <a th:href="@{/cart/remove/{id}(id=${item.product.id})}"
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('Xóa sản phẩm khỏi giỏ hàng?')">
+                            Xóa
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <a href="/" class="btn btn-outline-secondary">
+                        ← Tiếp tục mua sắm
+                    </a>
+                </div>
+
+                <div class="col-md-6 text-end">
+                    <h4>
+                        Tổng tiền:
+                        <span class="text-danger fw-bold"
+                              th:text="${#numbers.formatDecimal(totalAmount,0,'COMMA',0)} + ' đ'">
+                        </span>
+                    </h4>
+                    <a href="/payment"
+                       class="btn btn-success btn-lg mt-2"
+                       sec:authorize="isAuthenticated()">
+                        Thanh toán
+                    </a>
+                    <a href="/auth/login"
+                       class="btn btn-warning btn-lg mt-2"
+                       sec:authorize="!isAuthenticated()">
+                        Đăng nhập để thanh toán
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

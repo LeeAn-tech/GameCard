@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Khiếu nại thẻ lỗi — Admin GameCard</title>
+</head>
+<body>
+<section layout:fragment="content" class="p-0">
+    <div class="row g-0">
+        <div th:replace="~{admin/fragments/sidebar :: sidebar('tickets')}"></div>
+
+        <div class="col-lg-10 p-4">
+            <h3 class="fw-bold mb-4"><i class="fa-solid fa-headset text-info me-2"></i>Xử lý Khiếu nại Thẻ lỗi</h3>
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+            <div class="d-flex flex-column gap-3">
+                <div class="gc-glass p-4" th:each="t : ${tickets}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h5 class="fw-bold mb-1" th:text="'#' + ${t.maTicket} + ' — ' + ${t.tieuDe}"></h5>
+                            <div class="small text-muted">
+                                User: <strong class="text-info" th:text="${t.username}"></strong>
+                                <span th:if="${t.maDonHang != null}" th:text="' · Đơn #' + ${t.maDonHang}"></span>
+                                <span th:if="${t.serialNumber != null}" th:text="' · Serial: ' + ${t.serialNumber}"></span>
+                            </div>
+                        </div>
+                        <span class="badge"
+                              th:classappend="${t.trangThai == 'OPEN'} ? 'bg-warning text-dark' : (${t.trangThai == 'RESOLVED'} ? 'bg-success' : 'bg-danger')"
+                              th:text="${t.trangThai}"></span>
+                    </div>
+                    <p class="small mb-3" th:text="${t.noiDung}"></p>
+
+                    <div th:if="${t.trangThai == 'OPEN'}">
+                        <form th:action="@{/admin/tickets/resolve}" method="post" class="row g-2 align-items-end">
+                            <input type="hidden" name="ticketId" th:value="${t.maTicket}">
+                            <div class="col-md-3">
+                                <label class="form-label small text-muted">Hành động</label>
+                                <select name="action" class="form-select form-select-sm">
+                                    <option value="REFUND">Xác nhận lỗi &amp; Hoàn tiền vào Ví</option>
+                                    <option value="RESOLVE">Đánh dấu Đã giải quyết</option>
+                                    <option value="REJECT">Từ chối khiếu nại</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small text-muted">Số tiền hoàn (VNĐ)</label>
+                                <input type="number" name="refundAmount" class="form-control form-control-sm" value="50000" min="0">
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label small text-muted">Phản hồi Admin</label>
+                                <input type="text" name="adminNote" class="form-control form-control-sm" required placeholder="Kết quả đối soát nhà cung cấp...">
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-sm btn-gc-primary w-100">Xử lý</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div th:if="${t.trangThai != 'OPEN' and t.phanHoiAdmin != null}" class="small text-info">
+                        <strong>Phản hồi đã lưu:</strong> <span th:text="${t.phanHoiAdmin}"></span>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(tickets)}" class="gc-glass p-5 text-center text-muted">
+                    Không có yêu cầu khiếu nại nào.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

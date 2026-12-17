@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+
+<head>
+    <title layout:fragment="title">Thêm vào giỏ hàng</title>
+</head>
+<section layout:fragment="content" class="container mt-4">
+    <h3 class="mb-4">
+        <i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ hàng
+    </h3>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3" th:text="${product.tenThe}"></h5>
+            <p>
+                Mệnh giá:
+                <span class="text-danger fw-bold"
+                      th:text="${#numbers.formatDecimal(product.menhGia,0,'COMMA',0)} + ' ₫'">
+                </span>
+            </p>
+            <form th:action="@{/cart/add/{id}(id=${product.id})}" method="get">
+                <div class="mb-3">
+                    <label class="form-label">Số lượng</label>
+                    <input type="number"
+                           name="qty"
+                           value="1"
+                           min="1"
+                           class="form-control"
+                           style="max-width: 150px">
+                </div>
+                <button class="btn btn-success">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Thêm vào giỏ
+                </button>
+
+                <a th:href="@{/}" class="btn btn-secondary ms-2">
+                    Quay lại
+                </a>
+            </form>
+        </div>
+    </div>
+</section>
+</html>

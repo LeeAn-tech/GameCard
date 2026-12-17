@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Thanh toán — GameCard Store</title>
+</head>
+<body>
+<section layout:fragment="content" class="container">
+
+    <h3 class="fw-bold mb-4"><i class="fa-solid fa-credit-card text-info me-2"></i>Thanh toán &amp; Xuất mã thẻ tự động</h3>
+
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <form th:action="@{/orders/place}" method="post" class="row g-4">
+        <div class="col-lg-7">
+            <div class="gc-glass p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-wallet text-success me-2"></i>1. Chọn phương thức thanh toán</h5>
+
+                <div class="d-grid gap-3">
+                    <label class="p-3 rounded-3 border border-info border-opacity-50 d-flex justify-content-between align-items-center"
+                           style="background: rgba(15,23,42,0.75); cursor: pointer;">
+                        <div class="d-flex align-items-center gap-3">
+                            <input class="form-check-input mt-0" type="radio" name="paymentMethod" value="WALLET" checked onchange="toggleQrBox(false)">
+                            <div>
+                                <div class="fw-bold">Ví GameCard (Khuyên dùng)</div>
+                                <div class="small text-muted">Thanh toán 1 chạm · Nhận mã thẻ ngay lập tức</div>
+                            </div>
+                        </div>
+                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-3 py-2"
+                              th:text="'Số dư: ' + ${user.walletBalanceFormatted}">0 ₫</span>
+                    </label>
+
+                    <label class="p-3 rounded-3 border border-secondary d-flex justify-content-between align-items-center"
+                           style="background: rgba(15,23,42,0.65); cursor: pointer;">
+                        <div class="d-flex align-items-center gap-3">
+                            <input class="form-check-input mt-0" type="radio" name="paymentMethod" value="VIETQR" onchange="toggleQrBox(true)">
+                            <div>
+                                <div class="fw-bold">Chuyển khoản nhanh VietQR / VNPay Sandbox</div>
+                                <div class="small text-muted">Quét mã QR ngân hàng hoặc ví điện tử (Mô phỏng xác nhận tức thì)</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-qrcode fa-xl text-info"></i>
+                    </label>
+                </div>
+
+                <div id="vietqr-box" class="mt-3 p-3 rounded-3 border border-info border-opacity-25 d-none" style="background: rgba(6,182,212,0.08);">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="bg-white p-2 rounded-3 text-dark fw-bold text-center" style="width: 92px; height: 92px; display:flex; align-items:center; justify-content:center;">
+                            <i class="fa-solid fa-qrcode fa-3x"></i>
+                        </div>
+                        <div class="small">
+                            <div class="fw-bold text-info">VietQR Instant Gateway (Sandbox)</div>
+                            <div class="text-muted">Nhấn "Xác nhận thanh toán" để hệ thống xác thực giao dịch QR và xuất mã thẻ tự động.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gc-glass p-4">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-ticket text-warning me-2"></i>2. Mã giảm giá (Voucher)</h5>
+                <div class="input-group mb-2">
+                    <input id="voucher-input" type="text" name="voucherCode" class="form-control" placeholder="Nhập mã (vd: GAMECARD10, TANTHU20K)">
+                    <button type="button" class="btn btn-gc-outline px-3" onclick="applyVoucherPreview()">Áp dụng</button>
+                </div>
+                <div id="voucher-feedback" class="small"></div>
+
+                <div class="d-flex flex-wrap gap-2 mt-2" th:if="${vouchers != null and !#lists.isEmpty(vouchers)}">
+                    <button type="button" class="btn btn-sm btn-outline-info" th:each="v : ${vouchers}"
+                            th:text="${v.code}"
+                            th:data-code="${v.code}"
+                            onclick="document.getElementById('voucher-input').value=this.dataset.code; applyVoucherPreview();">
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="gc-glass p-4">
+                <h5 class="fw-bold mb-3">Đơn hàng của bạn</h5>
+                <div class="d-flex flex-column gap-2 mb-3">
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary border-opacity-50"
+                         th:each="item : ${cartItems}">
+                        <div>
+                            <div class="fw-semibold" th:text="${item.product.tenThe}">Thẻ</div>
+                            <div class="small text-muted" th:text="'SL: ' + ${item.quantity} + ' × ' + ${item.formattedPrice}"></div>
+                        </div>
+                        <div class="fw-bold text-info" th:text="${item.formattedTotalPrice}"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between small text-muted mb-2">
+                    <span>Tạm tính</span>
+                    <span th:text="${totalPriceFormatted}">0 ₫</span>
+                </div>
+                <div class="d-flex justify-content-between small text-success mb-2">
+                    <span>Giảm giá Voucher</span>
+                    <span id="checkout-discount">0 ₫</span>
+                </div>
+                <hr class="border-secondary">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <span class="fw-bold">Tổng thanh toán</span>
+                    <span id="checkout-final" class="fs-3 fw-bold text-warning" th:text="${totalPriceFormatted}">0 ₫</span>
+                </div>
+
+                <button type="submit" class="btn btn-gc-primary w-100 py-2 fs-6 mb-2">
+                    <i class="fa-solid fa-lock me-2"></i>Xác nhận thanh toán &amp; Nhận mã
+                </button>
+                <a th:href="@{/cart}" class="btn btn-gc-outline w-100 btn-sm">Quay lại giỏ hàng</a>
+            </div>
+        </div>
+    </form>
+
+    <script>
+        function toggleQrBox(show) {
+            const box = document.getElementById("vietqr-box");
+            if (box) box.classList.toggle("d-none", !show);
+        }
+        async function applyVoucherPreview() {
+            const code = document.getElementById("voucher-input").value.trim();
+            const fb = document.getElementById("voucher-feedback");
+            if (!code) return;
+            const resp = await fetch("/orders/api/voucher-preview?code=" + encodeURIComponent(code));
+            const data = await resp.json();
+            if (data.valid) {
+                fb.className = "small text-success";
+                fb.textContent = data.message;
+                document.getElementById("checkout-discount").textContent = "-" + data.discountFormatted;
+                document.getElementById("checkout-final").textContent = data.finalTotalFormatted;
+            } else {
+                fb.className = "small text-danger";
+                fb.textContent = data.message;
+            }
+        }
+    </script>
+
+</section>
+</body>
+</html>

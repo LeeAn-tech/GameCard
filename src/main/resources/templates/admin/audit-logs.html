@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Audit Logs — Admin GameCard</title>
+</head>
+<body>
+<section layout:fragment="content" class="p-0">
+    <div class="row g-0">
+        <div th:replace="~{admin/fragments/sidebar :: sidebar('audit')}"></div>
+
+        <div class="col-lg-10 p-4">
+            <h3 class="fw-bold mb-4"><i class="fa-solid fa-clock-rotate-left text-info me-2"></i>Nhật ký kiểm toán hệ thống (Audit Logs)</h3>
+            <div class="gc-glass p-4">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Người thực hiện</th>
+                            <th>Hành động</th>
+                            <th>Chi tiết</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="log : ${logs}">
+                            <td class="small text-muted" th:text="${#temporals.format(log.ngayTao, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                            <td class="fw-semibold text-info" th:text="${log.nguoiThucHien}"></td>
+                            <td><span class="badge bg-primary" th:text="${log.hanhDong}"></span></td>
+                            <td class="small" th:text="${log.chiTiet}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(logs)}">
+                            <td colspan="4" class="text-center text-muted">Chưa có nhật ký thao tác nào.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

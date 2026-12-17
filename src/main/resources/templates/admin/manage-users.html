@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Quản lý người dùng</title>
+</head>
+<section layout:fragment="content">
+    <h2 class="fw-bold mb-3">👤 Quản lý người dùng</h2>
+    <table class="table table-bordered shadow">
+        <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Tên đăng nhập</th>
+            <th>Email</th>
+            <th>Vai trò</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.id}"></td>
+            <td th:text="${u.username}"></td>
+            <td th:text="${u.email}"></td>
+            <td>
+                <span class="badge bg-primary" th:text="${u.role}"></span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+</html>

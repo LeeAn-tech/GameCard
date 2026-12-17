@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Thanh toán thành công — GameCard Store</title>
+</head>
+<body>
+<section layout:fragment="content" class="container" style="max-width: 900px;">
+
+    <div class="gc-glass p-4 p-md-5 text-center mb-4 gc-reveal border-success border-opacity-50">
+        <div class="mx-auto mb-3 rounded-circle d-inline-flex align-items-center justify-content-center"
+             style="width: 68px; height: 68px; background: rgba(16,185,129,0.2); border: 2px solid #10b981;">
+            <i class="fa-solid fa-check fa-2x text-success"></i>
+        </div>
+        <h2 class="fw-bold mb-1">Thanh toán &amp; Cấp mã thẻ thành công!</h2>
+        <p class="text-muted mb-3">
+            Mã đơn hàng: <strong class="text-info" th:text="${order.orderCode}">GC-000001</strong> ·
+            Tổng thanh toán: <strong class="text-warning" th:text="${order.tongTienFormatted}"></strong>
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+            <a th:href="@{/orders}" class="btn btn-gc-outline btn-sm px-3"><i class="fa-solid fa-list me-1"></i>Lịch sử đơn hàng</a>
+            <a th:href="@{/}" class="btn btn-gc-primary btn-sm px-3"><i class="fa-solid fa-store me-1"></i>Mua thêm thẻ</a>
+        </div>
+    </div>
+
+    <div class="gc-glass p-4 gc-reveal">
+        <h5 class="fw-bold mb-3"><i class="fa-solid fa-key text-warning me-2"></i>Kho mã thẻ của bạn (Giải mã từ AES-256 Vault)</h5>
+        <div th:each="item : ${orderItems}" class="mb-4">
+            <div class="fw-semibold text-info mb-2" th:text="${item.product.tenThe} + ' (x' + ${item.soLuong} + ')'"></div>
+            <div class="row g-3">
+                <div class="col-md-6" th:each="card, cStat : ${item.deliveredCards}">
+                    <div class="gc-vault-box">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-success bg-opacity-25 text-success">Thẻ #<span th:text="${cStat.count}">1</span></span>
+                            <span class="small text-muted" th:if="${card.hanSuDung != null}"
+                                  th:text="'HSD: ' + ${#temporals.format(card.hanSuDung, 'dd/MM/yyyy')}"></span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <div class="small text-muted">Số Serial</div>
+                                <div class="gc-code-mono" th:text="${card.serialNumber}">GC001</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-gc-outline"
+                                    th:data-val="${card.serialNumber}"
+                                    onclick="copyCodeValue(this.dataset.val, 'Serial')">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="small text-muted">Mã PIN nạp thẻ</div>
+                                <div th:id="'pin-success-' + ${card.maCode}" class="gc-code-mono gc-pin-blur"
+                                     th:text="${card.pinPlain}">1234-5678</div>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-sm btn-gc-outline"
+                                        th:data-target="'pin-success-' + ${card.maCode}"
+                                        onclick="togglePinReveal(this)">
+                                    <i class="fa-solid fa-eye"></i> Hiện PIN
+                                </button>
+                                <button type="button" class="btn btn-sm btn-gc-primary"
+                                        th:data-val="${card.pinPlain}"
+                                        onclick="copyCodeValue(this.dataset.val, 'Mã PIN')">
+                                    <i class="fa-regular fa-copy"></i> Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>

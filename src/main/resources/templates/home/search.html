@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+
+<head>
+    <title layout:fragment="title">Kết quả tìm kiếm</title>
+</head>
+
+<section layout:fragment="content">
+
+    <h4 class="fw-bold mb-3">
+        Kết quả tìm kiếm:
+        <span class="text-danger" th:text="${keyword}"></span>
+    </h4>
+
+    <div class="row">
+        <div class="col-md-3 mb-4" th:each="p : ${products}">
+            <div class="card h-100 shadow-sm">
+                <img class="card-img-top"
+                     th:src="@{/images/{img}(img=${p.hinhAnh})}"
+                     th:alt="${p.tenThe}">
+                <div class="card-body text-center">
+                    <h6 class="fw-bold" th:text="${p.tenThe}"></h6>
+                    <p class="text-danger fw-bold"
+                       th:text="${#numbers.formatDecimal(p.menhGia,0,'COMMA',0)} + ' đ'"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 text-center"
+             th:if="${#lists.isEmpty(products)}">
+            <p class="text-muted">Không tìm thấy sản phẩm</p>
+        </div>
+    </div>
+
+</section>
+</html>

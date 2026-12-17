@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Hỗ trợ khách hàng</title>
+</head>
+<body>
+<section layout:fragment="content" class="container mt-4">
+
+    <h2 class="mb-4">
+        <i class="fa-solid fa-headset text-primary"></i>
+        Trung tâm hỗ trợ khách hàng
+    </h2>
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="fa-solid fa-envelope fa-2x text-success mb-2"></i>
+                    <h5>Email hỗ trợ</h5>
+                    <p class="mb-0">support@gamecardstore.vn</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="fa-solid fa-phone fa-2x text-primary mb-2"></i>
+                    <h5>Hotline</h5>
+                    <p class="mb-0">0909 123 456</p>
+                    <small class="text-muted">08:00 – 22:00</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="fa-brands fa-facebook fa-2x text-info mb-2"></i>
+                    <h5>Fanpage</h5>
+                    <p class="mb-0">fb.com/gamecardstore</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-dark text-light">
+            <i class="fa-solid fa-circle-question"></i>
+            Câu hỏi thường gặp (FAQ)
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <h6>❓ Tôi mua thẻ game nhưng chưa nhận được mã?</h6>
+                <p class="mb-0 text-muted">
+                    Vui lòng kiểm tra mục <strong>Orders</strong>.
+                    Nếu sau 5 phút vẫn chưa có mã, hãy liên hệ hỗ trợ ngay.
+                </p>
+            </div>
+            <div class="mb-3">
+                <h6>❓ Thanh toán thất bại nhưng vẫn bị trừ tiền?</h6>
+                <p class="mb-0 text-muted">
+                    Hệ thống sẽ tự hoàn tiền trong vòng 24h.
+                    Nếu chưa nhận được, vui lòng gửi ảnh giao dịch cho bộ phận hỗ trợ.
+                </p>
+            </div>
+            <div>
+                <h6>❓ Tôi có thể hoàn tiền không?</h6>
+                <p class="mb-0 text-muted">
+                    Thẻ game đã xuất mã <strong>không hỗ trợ hoàn tiền</strong>.
+                    Trường hợp lỗi hệ thống sẽ được xử lý riêng.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-light">
+            <i class="fa-solid fa-paper-plane"></i>
+            Gửi yêu cầu hỗ trợ
+        </div>
+        <div class="card-body">
+            <form>
+                <div class="mb-3">
+                    <label class="form-label">Họ và tên</label>
+                    <input type="text" class="form-control" placeholder="Nhập họ tên">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" placeholder="Nhập email">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Nội dung</label>
+                    <textarea class="form-control" rows="4"
+                              placeholder="Mô tả vấn đề bạn đang gặp phải"></textarea>
+                </div>
+                <button class="btn btn-success">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Gửi hỗ trợ
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

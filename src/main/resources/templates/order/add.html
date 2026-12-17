@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+
+<head>
+    <title layout:fragment="title">Xác nhận đặt hàng - GAMECARD STORE</title>
+</head>
+
+<body>
+<main layout:fragment="content" class="container mt-5">
+
+    <div class="card shadow-sm p-4 mb-4">
+
+        <h2 class="mb-3">🛒 Xác nhận giỏ hàng</h2>
+
+        <div th:if="${#lists.isEmpty(cartItems)}">
+            <p class="text-muted">Giỏ hàng của bạn đang trống.</p>
+            <a th:href="@{/home}" class="btn btn-primary">Quay lại trang chủ</a>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(cartItems)}">
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered align-middle text-center">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Tên thẻ</th>
+                        <th>Mệnh giá</th>
+                        <th>Số lượng</th>
+                        <th>Thành tiền</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item, stat : ${cartItems}">
+                        <td th:text="${stat.index + 1}">1</td>
+                        <td th:text="${item.product.tenThe}">Thẻ Garena 100k</td>
+                        <td th:text="${#numbers.formatInteger(item.product.menhGia,0,'COMMA')} + ' ₫'">100,000 ₫</td>
+                        <td th:text="${item.quantity}">2</td>
+                        <td th:text="${#numbers.formatInteger(item.product.menhGia * item.quantity,0,'COMMA')} + ' ₫'" class="fw-bold text-danger">200,000 ₫</td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr>
+                        <td colspan="4" class="text-end fw-bold">Tổng cộng:</td>
+                        <td class="fw-bold text-danger" th:text="${#numbers.formatInteger(totalAmount,0,'COMMA')} + ' ₫'">200,000 ₫</td>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Form đặt hàng -->
+            <form th:action="@{/orders/place}" method="post">
+                <button type="submit" class="btn btn-success btn-lg">
+                    ✅ Đặt hàng ngay
+                </button>
+                <a th:href="@{/cart}" class="btn btn-secondary btn-lg ms-2">
+                    ✏️ Chỉnh sửa giỏ hàng
+                </a>
+            </form>
+        </div>
+
+    </div>
+
+</main>
+</body>
+</html>

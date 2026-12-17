@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Chi tiết đơn hàng — GameCard Store</title>
+</head>
+<body>
+<section layout:fragment="content" class="container" style="max-width: 960px;">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1"><i class="fa-solid fa-receipt text-info me-2"></i>Chi tiết đơn hàng <span class="text-info" th:text="${order.orderCode}"></span></h3>
+            <div class="small text-muted" th:text="'Đặt lúc: ' + ${#temporals.format(order.ngayDat, 'dd/MM/yyyy HH:mm')}"></div>
+        </div>
+        <a th:href="@{/orders}" class="btn btn-gc-outline btn-sm"><i class="fa-solid fa-arrow-left me-1"></i>Danh sách đơn</a>
+    </div>
+
+    <div class="gc-glass p-4 mb-4">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <div class="small text-muted">Khách hàng</div>
+                <div class="fw-semibold" th:text="${order.user.username}"></div>
+            </div>
+            <div class="col-md-3">
+                <div class="small text-muted">Thanh toán</div>
+                <div class="fw-semibold text-info" th:text="${order.paymentMethod}">WALLET</div>
+            </div>
+            <div class="col-md-3">
+                <div class="small text-muted">Trạng thái</div>
+                <span class="badge bg-success" th:if="${order.paidLike}" th:text="${order.trangThaiLabel}"></span>
+                <span class="badge bg-warning text-dark" th:if="${order.pendingLike}" th:text="${order.trangThaiLabel}"></span>
+                <span class="badge bg-danger" th:if="${order.cancelledLike}" th:text="${order.trangThaiLabel}"></span>
+            </div>
+            <div class="col-md-3">
+                <div class="small text-muted">Tổng tiền</div>
+                <div class="fs-5 fw-bold text-warning" th:text="${order.tongTienFormatted}"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="gc-glass p-4 mb-4" th:each="item : ${orderItems}">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h5 class="fw-bold mb-0" th:text="${item.product.tenThe}"></h5>
+                <div class="small text-muted" th:text="'Số lượng: ' + ${item.soLuong} + ' · Thành tiền: ' + ${item.formattedAmount}"></div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(item.deliveredCards)}" class="alert alert-secondary small mb-0">
+            Đơn hàng này chưa phát hành mã thẻ (trạng thái chờ hoặc đơn tạo trước bản nâng cấp kho thẻ).
+        </div>
+
+        <div class="row g-3" th:if="${!#lists.isEmpty(item.deliveredCards)}">
+            <div class="col-md-6" th:each="card : ${item.deliveredCards}">
+                <div class="gc-vault-box">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge"
+                              th:classappend="${card.cardStatus == 'DEFECTIVE'} ? 'bg-danger' : 'bg-success'"
+                              th:text="${card.cardStatus}">SOLD</span>
+                        <a th:href="@{/user/tickets(orderId=${order.id}, codeId=${card.maCode})}"
+                           class="small text-warning text-decoration-none">
+                            <i class="fa-solid fa-flag me-1"></i>Báo lỗi thẻ
+                        </a>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <div class="small text-muted">Serial</div>
+                            <div class="gc-code-mono" th:text="${card.serialNumber}"></div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-gc-outline"
+                                th:data-val="${card.serialNumber}"
+                                onclick="copyCodeValue(this.dataset.val, 'Serial')">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small text-muted">Mã PIN</div>
+                            <div th:id="'pin-detail-' + ${card.maCode}" class="gc-code-mono gc-pin-blur"
+                                 th:text="${card.pinPlain}"></div>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <button type="button" class="btn btn-sm btn-gc-outline"
+                                    th:data-target="'pin-detail-' + ${card.maCode}"
+                                    onclick="togglePinReveal(this)">
+                                <i class="fa-solid fa-eye"></i> Hiện PIN
+                            </button>
+                            <button type="button" class="btn btn-sm btn-gc-primary"
+                                    th:data-val="${card.pinPlain}"
+                                    onclick="copyCodeValue(this.dataset.val, 'Mã PIN')">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>

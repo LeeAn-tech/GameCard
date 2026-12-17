@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Sản phẩm của tôi</title>
+</head>
+<section layout:fragment="content">
+    <div class="container">
+        <h3 class="fw-bold mb-4">🎮 Danh sách thẻ game</h3>
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-dark">
+                <tr class="text-center">
+                    <th>#</th>
+                    <th>Tên thẻ</th>
+                    <th>Danh mục</th>
+                    <th>Mệnh giá</th>
+                    <th>Hình ảnh</th>
+                    <th>Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p, iter : ${products}">
+                    <td class="text-center" th:text="${iter.count}"></td>
+                    <td th:text="${p.tenThe}"></td>
+                    <td th:text="${p.category != null ? p.category.tenLoaiThe : 'Không có'}"></td>
+                    <td class="text-danger fw-bold"
+                        th:text="${#numbers.formatDecimal(p.menhGia,0,'COMMA',0)} + ' đ'"></td>
+                    <td class="text-center">
+                        <img th:src="@{/images/{img}(img=${p.hinhAnh})}"
+                             alt="image"
+                             class="img-thumbnail"
+                             style="max-width: 80px">
+                    </td>
+                    <td class="text-center">
+                        <a th:href="@{/cart/add/{id}(id=${p.id})}"
+                           class="btn btn-sm btn-success">
+                            <i class="fa-solid fa-cart-plus"></i> Thêm giỏ
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${products == null || products.isEmpty()}">
+                    <td colspan="6" class="text-center text-muted">
+                        Không có sản phẩm nào
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-4">
+            <a href="/" class="btn btn-secondary">
+                ← Quay về trang chủ
+            </a>
+            <a href="/cart" class="btn btn-primary ms-2">
+                Xem giỏ hàng
+            </a>
+        </div>
+    </div>
+</section>
+</html>

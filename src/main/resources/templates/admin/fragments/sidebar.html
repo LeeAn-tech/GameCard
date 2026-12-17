@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="sidebar(activeTab)" class="col-lg-2 gc-admin-sidebar">
+    <div class="px-2 mb-3">
+        <div class="small text-uppercase text-info fw-bold">Admin Operations</div>
+        <div class="small text-muted">GameCard Vault v2.0</div>
+    </div>
+    <nav class="gc-admin-nav">
+        <a th:href="@{/admin/dashboard}" th:classappend="${activeTab == 'dashboard'} ? 'active'">
+            <i class="fa-solid fa-chart-line"></i><span>Dashboard</span>
+        </a>
+        <a th:href="@{/admin/inventory}" th:classappend="${activeTab == 'inventory'} ? 'active'">
+            <i class="fa-solid fa-vault"></i><span>Kho Mã Thẻ</span>
+        </a>
+        <a th:href="@{/admin/products}" th:classappend="${activeTab == 'products'} ? 'active'">
+            <i class="fa-solid fa-gamepad"></i><span>Sản phẩm &amp; Danh mục</span>
+        </a>
+        <a th:href="@{/admin/orders}" th:classappend="${activeTab == 'orders'} ? 'active'">
+            <i class="fa-solid fa-receipt"></i><span>Đơn hàng</span>
+        </a>
+        <a th:href="@{/admin/vouchers}" th:classappend="${activeTab == 'vouchers'} ? 'active'">
+            <i class="fa-solid fa-ticket"></i><span>Mã giảm giá</span>
+        </a>
+        <a th:href="@{/admin/tickets}" th:classappend="${activeTab == 'tickets'} ? 'active'">
+            <i class="fa-solid fa-headset"></i><span>Khiếu nại thẻ</span>
+        </a>
+        <a th:href="@{/admin/users}" th:classappend="${activeTab == 'users'} ? 'active'">
+            <i class="fa-solid fa-users"></i><span>Người dùng</span>
+        </a>
+        <a th:href="@{/admin/audit-logs}" th:classappend="${activeTab == 'audit'} ? 'active'">
+            <i class="fa-solid fa-clock-rotate-left"></i><span>Audit Logs</span>
+        </a>
+    </nav>
+</aside>
+</body>
+</html>

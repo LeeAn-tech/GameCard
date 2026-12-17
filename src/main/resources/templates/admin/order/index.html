@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Quản lý đơn hàng — Admin GameCard</title>
+</head>
+<body>
+<section layout:fragment="content" class="p-0">
+    <div class="row g-0">
+        <div th:replace="~{admin/fragments/sidebar :: sidebar('orders')}"></div>
+
+        <div class="col-lg-10 p-4">
+            <h3 class="fw-bold mb-4"><i class="fa-solid fa-receipt text-info me-2"></i>Quản lý Đơn hàng &amp; Đối soát</h3>
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+            <div class="gc-glass p-3">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Ngày đặt</th>
+                            <th>Thanh toán</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="o : ${orders}">
+                            <td class="fw-bold text-info" th:text="${o.orderCode}"></td>
+                            <td>
+                                <div class="fw-semibold" th:text="${o.user.username}"></div>
+                                <div class="small text-muted" th:text="${o.user.email}"></div>
+                            </td>
+                            <td class="small" th:text="${#temporals.format(o.ngayDat, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td><span class="badge bg-dark border border-secondary" th:text="${o.paymentMethod}"></span></td>
+                            <td class="text-warning fw-bold" th:text="${o.tongTienFormatted}"></td>
+                            <td>
+                                <span class="badge bg-success" th:if="${o.paidLike}" th:text="${o.trangThaiLabel}"></span>
+                                <span class="badge bg-warning text-dark" th:if="${o.pendingLike}" th:text="${o.trangThaiLabel}"></span>
+                                <span class="badge bg-danger" th:if="${o.cancelledLike}" th:text="${o.trangThaiLabel}"></span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/admin/orders/detail/{id}(id=${o.id})}" class="btn btn-sm btn-gc-primary">Chi tiết</a>
+                                <a th:if="${o.pendingLike}" th:href="@{/admin/orders/{id}/cancel(id=${o.id})}"
+                                   class="btn btn-sm btn-outline-danger ms-1"
+                                   onclick="return confirm('Hủy đơn và nhả mã thẻ về kho?')">Hủy</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

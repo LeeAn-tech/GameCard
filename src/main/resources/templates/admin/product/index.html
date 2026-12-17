@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Quản lý thẻ game — Admin GameCard</title>
+</head>
+<body>
+<section layout:fragment="content" class="p-0">
+    <div class="row g-0">
+        <div th:replace="~{admin/fragments/sidebar :: sidebar('products')}"></div>
+
+        <div class="col-lg-10 p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0"><i class="fa-solid fa-gamepad text-info me-2"></i>Quản lý Sản phẩm &amp; Danh mục</h3>
+                <a th:href="@{/admin/products/create}" class="btn btn-gc-primary btn-sm px-3">
+                    <i class="fa-solid fa-plus me-1"></i>Thêm thẻ game
+                </a>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8">
+                    <div class="gc-glass p-3">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Thẻ game</th>
+                                    <th>Mệnh giá</th>
+                                    <th>Giá bán</th>
+                                    <th>Tồn kho</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-end">Thao tác</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="p : ${products}">
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img th:src="@{/images/{img}(img=${p.hinhAnh})}" style="width: 50px; height: 36px; object-fit: cover; border-radius: 8px;" alt="">
+                                            <div>
+                                                <div class="fw-bold" th:text="${p.tenThe}"></div>
+                                                <div class="small text-muted" th:text="${p.category != null ? p.category.tenLoaiThe : ''}"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td th:text="${p.menhGiaFormatted}"></td>
+                                    <td class="text-warning fw-bold" th:text="${p.giaBanFormatted}"></td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${p.availableStock > p.nguongCanhBao} ? 'bg-success' : (${p.availableStock > 0} ? 'bg-warning text-dark' : 'bg-danger')"
+                                              th:text="${p.availableStock} + ' mã'"></span>
+                                    </td>
+                                    <td>
+                                        <span class="badge" th:classappend="${p.active} ? 'bg-info text-dark' : 'bg-secondary'"
+                                              th:text="${p.active} ? 'Đang bán' : 'Ẩn'"></span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a th:href="@{/admin/products/edit/{id}(id=${p.id})}" class="btn btn-sm btn-gc-outline">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </a>
+                                        <a th:href="@{/admin/products/delete/{id}(id=${p.id})}" class="btn btn-sm btn-outline-danger ms-1"
+                                           onclick="return confirm('Xóa sản phẩm này?')">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="gc-glass p-4">
+                        <h5 class="fw-bold mb-3"><i class="fa-solid fa-folder-plus text-warning me-2"></i>Danh mục Nhà phát hành</h5>
+                        <form th:action="@{/admin/products/category/create}" method="post" class="mb-3">
+                            <div class="mb-2">
+                                <input type="text" name="tenLoaiThe" class="form-control form-control-sm" placeholder="Tên loại thẻ (vd: Thẻ Steam)" required>
+                            </div>
+                            <div class="mb-2">
+                                <input type="text" name="nhaPhatHanh" class="form-control form-control-sm" placeholder="Nhà phát hành (vd: Valve)">
+                            </div>
+                            <button type="submit" class="btn btn-gc-primary btn-sm w-100">Thêm danh mục</button>
+                        </form>
+                        <ul class="list-unstyled mb-0 small">
+                            <li class="py-2 border-bottom border-secondary border-opacity-50 d-flex justify-content-between"
+                                th:each="c : ${categories}">
+                                <span class="fw-semibold" th:text="${c.tenLoaiThe}"></span>
+                                <span class="text-muted" th:text="${c.nhaPhatHanh}"></span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

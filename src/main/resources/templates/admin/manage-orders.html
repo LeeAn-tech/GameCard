@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Quản lý đơn hàng </title>
+</head>
+<section layout:fragment="content" class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 bg-light border-end min-vh-100 pt-3">
+            <h5 class="fw-bold text-uppercase">Admin Panel</h5>
+            <ul class="nav flex-column mt-3">
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin/dashboard">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin/products">Quản lý sản phẩm</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active fw-bold text-primary" href="/admin/orders">
+                        Quản lý đơn hàng
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin/users">Quản lý người dùng</a>
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-10 p-4">
+            <h3 class="fw-bold mb-4">📦 Quản lý đơn hàng</h3>
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Khách hàng</th>
+                            <th>Ngày đặt</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="o, i : ${orders}">
+                            <td th:text="${i.index + 1}"></td>
+
+                            <td>
+                                <span th:text="${o.user.username}"></span><br>
+                                <small class="text-muted"
+                                       th:text="${o.user.email}"></small>
+                            </td>
+                            <td th:text="${#temporals.format(o.ngayDat, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td class="text-danger fw-bold"
+                                th:text="${#numbers.formatDecimal(o.tongTien, 0, 'COMMA', 0)} + ' đ'">
+                            </td>
+                            <td>
+                                <span th:switch="${o.trangThai}">
+                                    <span th:case="'PENDING'" class="badge bg-warning">Chờ xử lý</span>
+                                    <span th:case="'PAID'" class="badge bg-success">Đã thanh toán</span>
+                                    <span th:case="'CANCELLED'" class="badge bg-danger">Đã hủy</span>
+                                    <span th:case="*" class="badge bg-secondary"
+                                          th:text="${o.trangThai}"></span>
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <a th:href="@{/admin/orders/{id}(id=${o.id})}"
+                                   class="btn btn-sm btn-primary">
+                                    Xem
+                                </a>
+                                <a th:if="${o.trangThai == 'PENDING'}"
+                                   th:href="@{/admin/orders/{id}/confirm(id=${o.id})}"
+                                   class="btn btn-sm btn-success">
+                                    Xác nhận
+                                </a>
+                                <a th:if="${o.trangThai != 'CANCELLED'}"
+                                   th:href="@{/admin/orders/{id}/cancel(id=${o.id})}"
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
+                                    Hủy
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${orders == null || orders.isEmpty()}">
+                            <td colspan="6" class="text-center text-muted">
+                                Không có đơn hàng nào
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Quản lý sản phẩm | GameCard Store</title>
+</head>
+<section layout:fragment="content" class="container mt-4">
+    <h2 class="mb-4 fw-bold text-primary">
+        <i class="fa-solid fa-box"></i> Quản lý thẻ game
+    </h2>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div class="mb-3 text-end">
+        <a href="/admin/products/create" class="btn btn-success">
+            <i class="fa-solid fa-plus"></i> Thêm sản phẩm
+        </a>
+    </div>
+    <div class="table-responsive shadow-sm">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-dark text-center">
+            <tr>
+                <th>#</th>
+                <th>Hình ảnh</th>
+                <th>Tên thẻ</th>
+                <th>Mệnh giá</th>
+                <th>Danh mục</th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p, iter : ${products}">
+                <td class="text-center" th:text="${iter.count}"></td>
+                <td class="text-center">
+                    <img th:src="@{/images/{img}(img=${p.hinhAnh})}"
+                         alt="image"
+                         style="width:80px;height:auto">
+                </td>
+                <td th:text="${p.tenThe}"></td>
+                <td class="text-danger fw-bold"
+                    th:text="${#numbers.formatDecimal(p.menhGia,0,'COMMA',0)} + ' đ'">
+                </td>
+                <td th:text="${p.category != null ? p.category.tenLoaiThe : 'Chưa phân loại'}"></td>
+                <td class="text-center">
+                    <a th:href="@{/admin/products/edit/{id}(id=${p.id})}"
+                       class="btn btn-sm btn-warning">
+                        <i class="fa-solid fa-pen"></i>
+                    </a>
+                    <a th:href="@{/admin/products/delete/{id}(id=${p.id})}"
+                       class="btn btn-sm btn-danger"
+                       onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">
+                        <i class="fa-solid fa-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(products)}">
+                <td colspan="6" class="text-center text-muted">
+                    Chưa có sản phẩm nào
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</html>

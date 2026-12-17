@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{shared/layout}">
+<head>
+    <title layout:fragment="title">Sửa thẻ game — Admin GameCard</title>
+</head>
+<body>
+<section layout:fragment="content" class="p-0">
+    <div class="row g-0">
+        <div th:replace="~{admin/fragments/sidebar :: sidebar('products')}"></div>
+
+        <div class="col-lg-10 p-4">
+            <div class="gc-glass p-4" style="max-width: 720px;">
+                <h4 class="fw-bold mb-4"><i class="fa-solid fa-pen text-warning me-2"></i>Cập nhật thẻ game</h4>
+                <form th:action="@{/admin/products/edit}" method="post">
+                    <input type="hidden" name="id" th:value="${product.id}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Tên thẻ</label>
+                            <input type="text" name="tenThe" class="form-control" th:value="${product.tenThe}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Danh mục</label>
+                            <select name="categoryId" class="form-select" required>
+                                <option th:each="c : ${categories}" th:value="${c.maLoaiThe}"
+                                        th:selected="${product.category != null and product.category.maLoaiThe == c.maLoaiThe}"
+                                        th:text="${c.tenLoaiThe}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Mệnh giá (VNĐ)</label>
+                            <input type="number" name="menhGia" class="form-control" th:value="${product.menhGiaNumber}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Giá bán ưu đãi (VNĐ)</label>
+                            <input type="number" name="giaBanInput" class="form-control" th:value="${product.effectivePriceNumber}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Ảnh thẻ</label>
+                            <input type="text" name="hinhAnh" class="form-control" th:value="${product.hinhAnh}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Ngưỡng cảnh báo hết hàng</label>
+                            <input type="number" name="nguongCanhBao" class="form-control" th:value="${product.nguongCanhBao}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Trạng thái kinh doanh</label>
+                            <select name="active" class="form-select">
+                                <option value="true" th:selected="${product.active}">Đang bán</option>
+                                <option value="false" th:selected="${!product.active}">Tạm ẩn</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small text-muted">Mô tả</label>
+                            <textarea name="moTa" rows="3" class="form-control" th:text="${product.moTa}"></textarea>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <a th:href="@{/admin/products}" class="btn btn-gc-outline">Quay lại</a>
+                        <button type="submit" class="btn btn-gc-primary px-4">Lưu thay đổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
